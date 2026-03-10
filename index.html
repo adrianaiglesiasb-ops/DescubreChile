@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chile: El Jardín de la Antártica | Guía Interactiva</title>
+    
+    <!-- FAVICON: Chile/Ají SVG -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23da291c' d='M18.8 3.5c-1.1 0-2.2.4-3 1.2c-1.2 1.2-1.2 3.2 0 4.4c.1.1.3.2.4.3c-.6 2-1.7 3.8-3.2 5.3c-2.3 2.3-5.3 3.5-8.4 3.5c-.3 0-.6.2-.6.5s.2.6.5.6c3.4 0 6.7-1.3 9.2-3.8c1.6-1.6 2.8-3.6 3.4-5.8c.1 0 .2-.1.3-.2c1.2-1.2 1.2-3.2 0-4.4c-.8-.8-1.9-1.2-3-1.2z'/%3E%3Cpath fill='%2316a34a' d='M15.8 4.7c-.3-.3-.8-.3-1.1 0l-1.4 1.4c-.3.3-.3.8 0 1.1s.8.3 1.1 0l1.4-1.4c.3-.3.3-.8 0-1.1z'/%3E%3C/svg%3E">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #fafaf9;
+            color: #292524;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .serif {
+            font-family: 'Merriweather', serif;
+        }
+
+        #sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+        .sidebar-open #sidebar {
+            transform: translateX(0);
+        }
+        .sidebar-closed #sidebar {
+            transform: translateX(-100%);
+        }
+
+        #overlay {
+            transition: opacity 0.4s ease;
+            display: none;
+            z-index: 90;
+        }
+        .sidebar-open #overlay {
+            display: block;
+            opacity: 1;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        .bandera-chile {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 3/2;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #d6d3d1;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .bandera-top { display: flex; height: 50%; width: 100%; }
+        .bandera-canton {
+            width: 33.33%;
+            background-color: #0033a0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+            cursor: help;
+        }
+        .bandera-blanco { width: 66.67%; background-color: white; cursor: help; }
+        .bandera-rojo { height: 50%; width: 100%; background-color: #da291c; cursor: help; }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #da291c; border-radius: 10px; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating-icon { animation: float 3s ease-in-out infinite; }
+
+        .chilenismo-card {
+            transition: all 0.3s ease;
+        }
+        .chilenismo-card:hover {
+            transform: translateY(-5px);
+            border-color: #da291c;
+        }
+
+        .hero-image {
+			background-image: url('/ASSETS/IMG/Santiagodechile.png');
+			background-size: cover;
+			background-position: center;
+			height: 500px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+        }
+    </style>
+</head>
+<body class="sidebar-closed bg-stone-50">
+
+    <!-- Botón Hamburguesa -->
+    <button id="burgerBtn" class="fixed top-4 left-4 z-[110] p-3 bg-red-700 text-white rounded-full shadow-lg hover:bg-red-800 transition-all active:scale-90" aria-label="Abrir Menú">
+        <div class="w-6 h-5 flex flex-col justify-between items-center">
+            <span class="w-full h-1 bg-white rounded"></span>
+            <span class="w-full h-1 bg-white rounded"></span>
+            <span class="w-full h-1 bg-white rounded"></span>
+        </div>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl border-r border-stone-200 py-8 px-6 overflow-y-auto custom-scrollbar">
+        <div class="mb-10 pt-10 text-center">
+            <h2 class="text-2xl font-bold text-stone-900 border-b-4 border-red-700 pb-2 inline-block">Descubre Chile</h2>
+        </div>
+        <nav class="space-y-4">
+            <a href="#inicio" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>🏠</span> Inicio
+            </a>
+            <a href="#historia" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>📜</span> Historia & Próceres
+            </a>
+            <a href="#geografia" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>🏔️</span> Geografía Extrema
+            </a>
+            <a href="#tradiciones" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>💃</span> Cultura & Tradición
+            </a>
+            <a href="#gastronomia" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>🍲</span> Gastronomía
+            </a>
+            <a href="#diccionario" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>🗣️</span> Diccionario Chileno
+            </a>
+            <a href="#fauna" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>🦅</span> Fauna Nativa
+            </a>
+            <a href="#curiosidades" class="flex items-center gap-3 p-3 rounded-lg text-stone-600 hover:bg-red-50 hover:text-red-700 transition-all" onclick="toggleSidebar()">
+                <span>✨</span> Datos Curiosos
+            </a>
+        </nav>
+        <div class="mt-12 pt-6 border-t border-stone-100">
+            <div class="p-4 bg-stone-50 rounded-lg">
+                <p class="text-xs text-stone-500 italic">"Chile es país de poetas, pero en septiembre somos todos cuequeros."</p>
+            </div>
+            <p class="text-[10px] text-stone-400 mt-6 text-center">© 2026 Guía de Patrimonio Nacional</p>
+        </div>
+    </aside>
+
+    <div id="overlay" class="fixed inset-0 bg-stone-900/40 backdrop-blur-sm" onclick="toggleSidebar()"></div>
+
+    <main class="w-full">
+		<section id="inicio" class="w-full min-h-screen pt-16" style="background-image: url('Santiago.png'); background-size: cover; background-position: center;">
+        
+			<div class="hero-image px-6">
+				<div class="max-w-4xl mx-auto">
+                
+					<h2 class="text-white text-4xl md:text-6xl font-black mb-6 drop-shadow-2xl serif italic text-center">
+                    "Chile es el mejor país de Chile"
+					</h2>
+                
+					<div class="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-2xl shadow-2xl max-w-2xl mx-auto">
+						<p class="text-stone-800 text-sm md:text-base leading-relaxed">
+							<span class="text-red-700 font-bold">¿Por qué decimos esto?</span> Esta frase refleja con humor la paradoja del orgullo chileno. Ante cualquier evento (un desastre natural, un logro deportivo o una tradición), nace un sentimiento de unidad inquebrantable.
+						</p>
+					</div>
+                
+				</div>
+			</div>
+		</section>
+	</main>
+	</main>
+            <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center py-16">
+                <div class="order-2 md:order-1">
+                    <span class="text-red-700 font-bold tracking-widest uppercase text-sm block mb-4">Patrimonio del Sur del Mundo</span>
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-stone-900 mb-6 leading-tight">
+                        Chile: <br><span class="text-blue-800">Cielo, Mar y Cordillera</span>
+                    </h1>
+                    <p class="text-lg text-stone-600 leading-relaxed mb-8">
+                        Desde el desierto más árido del mundo hasta los glaciares milenarios de la Patagonia. Chile no es solo un territorio largo y angosto; es una reserva de vida, poesía y resiliencia humana.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#historia" class="bg-red-700 text-white px-8 py-3 rounded-full font-bold hover:bg-red-800 transition shadow-lg inline-block text-center">Explorar Historia</a>
+                        <a href="#curiosidades" class="border-2 border-stone-300 text-stone-600 px-8 py-3 rounded-full font-bold hover:bg-stone-200 transition text-center">Ver Curiosidades</a>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 flex flex-col items-center">
+                    <div class="bandera-chile group relative">
+                        <div class="bandera-top">
+                            <div class="bandera-canton relative group/tip">
+                                ★
+                                <div class="absolute -top-10 left-0 bg-stone-800 text-white text-[10px] p-2 rounded opacity-0 group-hover/tip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Azul: El cielo y el Océano Pacífico</div>
+                            </div>
+                            <div class="bandera-blanco relative group/tip">
+                                <div class="absolute -top-10 right-0 bg-stone-800 text-white text-[10px] p-2 rounded opacity-0 group-hover/tip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Blanco: La nieve de los Andes</div>
+                            </div>
+                        </div>
+                        <div class="bandera-rojo relative group/tip">
+                            <div class="absolute -bottom-10 left-0 bg-stone-800 text-white text-[10px] p-2 rounded opacity-0 group-hover/tip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Rojo: La sangre de los héroes</div>
+                        </div>
+                    </div>
+                    <p class="mt-8 text-sm italic text-stone-500 font-medium animate-pulse">Pasa el cursor por los colores</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: HISTORIA -->
+        <section id="historia" class="py-24 bg-white">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="flex flex-col md:flex-row gap-16">
+                    <div class="md:w-3/5">
+                        <h2 class="text-4xl font-bold text-stone-900 mb-12 border-l-8 border-red-700 pl-4">Línea del Tiempo & Hitos</h2>
+                        
+                        <div class="space-y-12 relative border-l-2 border-stone-100 ml-4 pl-8">
+                            <div class="relative">
+                                <span class="absolute -left-[41px] top-0 bg-blue-900 text-white p-2 rounded-full text-xs">📜</span>
+                                <h3 class="text-xl font-bold text-stone-800">Era Precolombina</h3>
+                                <p class="text-red-700 font-serif italic mb-2">Siglos AC - XVI</p>
+                                <p class="text-stone-600 text-sm leading-relaxed">
+                                    Pueblos originarios como Chinchorros (momias más antiguas del mundo), Atacameños, Diaguitas y el pueblo Mapuche habitan el territorio.
+                                </p>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute -left-[41px] top-0 bg-red-700 text-white p-2 rounded-full text-xs">⚔️</span>
+                                <h3 class="text-xl font-bold text-stone-800">Conquista & Colonia</h3>
+                                <p class="text-red-700 font-serif italic mb-2">1541</p>
+                                <p class="text-stone-600 text-sm leading-relaxed">
+                                    Pedro de Valdivia funda Santiago. Se inicia la Guerra de Arauco, el conflicto defensivo más largo de América.
+                                </p>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute -left-[41px] top-0 bg-stone-800 text-white p-2 rounded-full text-xs">🇨🇱</span>
+                                <h3 class="text-xl font-bold text-stone-800">Independencia</h3>
+                                <p class="text-red-700 font-serif italic mb-2">1810 - 1818</p>
+                                <p class="text-stone-600 text-sm leading-relaxed">
+                                    Primera Junta de Gobierno. El Ejército de los Andes cruza la cordillera. Victoria decisiva en Maipú.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:w-2/5">
+                        <div class="sticky top-24">
+                            <h3 class="text-2xl font-bold text-stone-900 mb-8">Héroes & Figuras</h3>
+                            <div class="space-y-4">
+                                <div class="p-6 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-md transition">
+                                    <h4 class="font-bold text-lg mb-2">Bernardo O'Higgins</h4>
+                                    <p class="text-sm text-stone-600">Director Supremo y arquitecto de la República.</p>
+                                </div>
+                                <div class="p-6 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-md transition">
+                                    <h4 class="font-bold text-lg mb-2">Arturo Prat</h4>
+                                    <p class="text-sm text-stone-600">Héroe naval del Combate de Iquique (1879), símbolo de valor.</p>
+                                </div>
+                                <div class="p-6 bg-stone-50 rounded-2xl border border-stone-100 hover:shadow-md transition">
+                                    <h4 class="font-bold text-lg mb-2">Gabriela Mistral</h4>
+                                    <p class="text-sm text-stone-600">Primera Premio Nobel de Literatura latinoamericana (1945).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: GEOGRAFÍA -->
+        <section id="geografia" class="py-24 bg-stone-100">
+            <div class="max-w-6xl mx-auto px-6 text-center">
+                <h2 class="text-4xl font-bold mb-6">Geografía de Contrastes</h2>
+                <p class="text-stone-600 max-w-2xl mx-auto mb-16">Chile posee una extensión latitudinal única. Compara sus 4.270 km continentales:</p>
+                <div class="grid lg:grid-cols-3 gap-12 items-center">
+                    <div class="lg:col-span-2 chart-container">
+                        <canvas id="geoChart"></canvas>
+                    </div>
+                    <div class="space-y-6 text-left">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-800">
+                            <h4 class="font-bold text-stone-800 mb-2">Tricontinental</h4>
+                            <p class="text-sm text-stone-600">Único país con territorios en América, Oceanía (Rapa Nui) y la Antártica.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-700">
+                            <h4 class="font-bold text-stone-800 mb-2">Volcanismo</h4>
+                            <p class="text-sm text-stone-600">Más de 2.000 volcanes, de los cuales 500 se consideran geológicamente activos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: TRADICIONES -->
+        <section id="tradiciones" class="py-24 bg-white relative">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-bold inline-flex items-center gap-4">
+                        Espíritu de Fiestas Patrias 
+                        <button id="countdownBtn" class="bg-red-700 text-white p-2 rounded-full hover:scale-110 transition-transform floating-icon" title="¿Cuánto falta para el 18?">
+                            🕒
+                        </button>
+                    </h2>
+                    <div id="countdownModal" class="hidden absolute top-32 left-1/2 -translate-x-1/2 bg-red-700 text-white p-6 rounded-3xl shadow-2xl z-50 border-4 border-white max-w-xs w-full">
+                        <p class="font-bold text-xl mb-2">Para el próximo 18 de Septiembre faltan:</p>
+                        <div id="timer" class="text-xl font-mono tracking-tighter">Calculando...</div>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 p-8 rounded-3xl border border-red-100 mb-12 shadow-sm">
+                    <h3 class="text-2xl font-bold text-red-800 mb-4">¡El 18 es el día más importante!</h3>
+                    <p class="text-stone-700 leading-relaxed text-lg">
+                        Cada año, Chile se detiene para celebrar las Fiestas Patrias. Aunque conmemoramos la Primera Junta Nacional de Gobierno, para los chilenos es el momento de máxima unión nacional, cueca, asado y fondas.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 text-center">
+                        <div class="text-4xl mb-4">🎵</div>
+                        <h3 class="text-2xl font-bold mb-4">La Cueca</h3>
+                        <p class="text-stone-600 text-sm">Nuestro baile nacional que simboliza el cortejo con pañuelo.</p>
+                    </div>
+                    <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 text-center">
+                        <div class="text-4xl mb-4">🏠</div>
+                        <h3 class="text-2xl font-bold mb-4">Fondas</h3>
+                        <p class="text-stone-600 text-sm">Centros de celebración popular con baile, juegos y comida típica.</p>
+                    </div>
+                    <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 text-center">
+                        <div class="text-4xl mb-4">🪁</div>
+                        <h3 class="text-2xl font-bold mb-4">Volantines</h3>
+                        <p class="text-stone-600 text-sm">Tradición de elevar cometas durante los vientos de primavera.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: GASTRONOMÍA -->
+        <section id="gastronomia" class="py-24 bg-stone-100">
+            <div class="max-w-4xl mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-16">Recetario Nacional</h2>
+                <div id="recetasContainer" class="space-y-4">
+                    <!-- Recetas cargadas vía JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: DICCIONARIO -->
+        <section id="diccionario" class="py-24 bg-white">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold mb-4">¿Hablas Chileno?</h2>
+                    <p class="text-stone-500 mb-8">Nuestros modismos son parte fundamental de nuestra identidad.</p>
+                    <input type="text" id="searchInput" placeholder="Busca un modismo (ej: 'bacán', 'fome')..." class="max-w-md w-full px-6 py-4 rounded-full border-2 border-stone-200 outline-none focus:border-red-700 transition-colors shadow-sm">
+                </div>
+                <div id="diccionarioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Contenido dinámico -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 7: FAUNA -->
+        <section id="fauna" class="py-24 bg-stone-900 text-white">
+            <div class="max-w-6xl mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-16">Fauna del Fin del Mundo</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="bg-stone-800 p-6 rounded-2xl text-center border border-stone-700">
+                        <div class="text-5xl mb-4">🦅</div>
+                        <h3 class="text-xl font-bold mb-2">Cóndor Andino</h3>
+                        <p class="text-stone-400 text-sm">Rey de las cumbres, presente en nuestro escudo nacional.</p>
+                    </div>
+                    <div class="bg-stone-800 p-6 rounded-2xl text-center border border-stone-700">
+                        <div class="text-5xl mb-4">🦌</div>
+                        <h3 class="text-xl font-bold mb-2">Huemul</h3>
+                        <p class="text-stone-400 text-sm">Ciervo austral en peligro de extinción, símbolo de resiliencia.</p>
+                    </div>
+                    <div class="bg-stone-800 p-6 rounded-2xl text-center border border-stone-700">
+                        <div class="text-5xl mb-4">🐱</div>
+                        <h3 class="text-xl font-bold mb-2">Puma Chileno</h3>
+                        <p class="text-stone-400 text-sm">El mayor felino de Chile, habitante de toda la cordillera.</p>
+                    </div>
+                    <div class="bg-stone-800 p-6 rounded-2xl text-center border border-stone-700">
+                        <div class="text-5xl mb-4">🐧</div>
+                        <h3 class="text-xl font-bold mb-2">Pingüino Humboldt</h3>
+                        <p class="text-stone-400 text-sm">Habitante de nuestras costas de norte a centro.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 8: CURIOSIDADES -->
+        <section id="curiosidades" class="py-24 bg-red-700 text-white">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <h2 class="text-4xl font-bold mb-12">Datos que te volarán la cabeza</h2>
+                <div class="grid md:grid-cols-2 gap-8 text-left">
+                    <div class="bg-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                        <h4 class="text-2xl font-bold mb-4">🥇 El mayor sismo</h4>
+                        <p>Valdivia, 1960. Registró 9.5 MW, el terremoto más fuerte medido en la historia de la humanidad.</p>
+                    </div>
+                    <div class="bg-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                        <h4 class="text-2xl font-bold mb-4">🌌 Ojos al universo</h4>
+                        <p>Chile posee el 40% de la capacidad de observación astronómica mundial gracias a sus cielos limpios.</p>
+                    </div>
+                    <div class="bg-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                        <h4 class="text-2xl font-bold mb-4">🏊 La piscina más grande</h4>
+                        <p>Ubicada en Algarrobo (San Alfonso del Mar), fue por años la piscina más grande del mundo.</p>
+                    </div>
+                    <div class="bg-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                        <h4 class="text-2xl font-bold mb-4">🏜️ Desierto de flores</h4>
+                        <p>El desierto de Atacama es el más árido, pero cada pocos años florece creando un espectáculo único.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 pt-20 pb-10 border-t border-stone-800">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <!-- Col 1 -->
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="text-white text-xl font-bold mb-6 italic serif">Patrimonio Chileno</h3>
+                    <p class="text-sm leading-relaxed mb-6">
+                        Chile puede parecer pequeño en el mapa, pero basta recorrer sus paisajes, escuchar sus historias y conocer a su gente para descubrir un país enorme en experiencias, emociones y recuerdos que se quedan contigo mucho después de volver a casa.
+                    </p>
+                </div>
+                <!-- Col 2 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Navegación</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#inicio" class="hover:text-white transition-colors">Inicio</a></li>
+                        <li><a href="#historia" class="hover:text-white transition-colors">Historia</a></li>
+                        <li><a href="#geografia" class="hover:text-white transition-colors">Geografía</a></li>
+                        <li><a href="#tradiciones" class="hover:text-white transition-colors">Tradiciones</a></li>
+                    </ul>
+                </div>
+                <!-- Col 3 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Recursos</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#diccionario" class="hover:text-white transition-colors">Diccionario</a></li>
+                        <li><a href="#fauna" class="hover:text-white transition-colors">Fauna Nativa</a></li>
+                        <li><a href="#curiosidades" class="hover:text-white transition-colors">Curiosidades</a></li>
+                    </ul>
+                </div>
+                <!-- Col 4 -->
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-xs uppercase tracking-widest">Contacto</h4>
+                    <p class="text-sm mb-4">¿Tienes datos curiosos para compartir?</p>
+                    <a href="mailto:info@patrimoniochile.cl" class="text-red-600 font-bold hover:underline">info@patrimoniochile.cl</a>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-stone-800 flex flex-col md:flex-row justify-between items-center text-[11px] tracking-wider">
+                <p>&copy; 2026 GUÍA DE PATRIMONIO NACIONAL - CHILE. TODOS LOS DERECHOS RESERVADOS.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white">POLÍTICA DE PRIVACIDAD</a>
+                    <a href="#" class="hover:text-white">COOKIES</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Lógica del Sidebar
+        const body = document.body;
+        const burgerBtn = document.getElementById('burgerBtn');
+
+        function toggleSidebar() {
+            if (body.classList.contains('sidebar-open')) {
+                body.classList.remove('sidebar-open');
+                body.classList.add('sidebar-closed');
+            } else {
+                body.classList.remove('sidebar-closed');
+                body.classList.add('sidebar-open');
+            }
+        }
+        burgerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSidebar();
+        });
+
+        // Lógica del Gráfico de Geografía
+        const ctx = document.getElementById('geoChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Norte Grande', 'Norte Chico', 'Zona Central', 'Zona Sur', 'Zona Austral'],
+                datasets: [{
+                    label: 'Temperatura Promedio (°C)',
+                    data: [19, 16, 14, 11, 6],
+                    backgroundColor: ['#f59e0b', '#fbbf24', '#10b981', '#3b82f6', '#1e3a8a'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Lógica de Recetas
+        const recetas = [
+            { id: 'r1', icon: '🥟', title: 'Empanada de Pino', img: 'Empanada.png', ingredientes: 'Carne picada, cebolla, harina, huevo, aceitunas negras, pasas.', prep: 'Prepare el pino (guiso) el día anterior. Rellene discos de masa, pinte con huevo y hornee a 200°C hasta dorar.' },
+            { id: 'r2', icon: '🥘', title: 'Pastel de Choclo', ingredientes: 'Choclo molido, albahaca, pino de carne, pollo, huevo duro.', prep: 'Capa de pino y pollo, cubrir con crema de choclo y albahaca. Espolvorear azúcar y hornear hasta gratinar.' },
+            { id: 'r3', icon: '🥣', title: 'Cazuela de Vacuno', ingredientes: 'Osobuco, papas grandes, trozos de zapallo, choclo, porotos verdes, arroz.', prep: 'Hervir carne y verduras, añadir arroz al final. Servir con cilantro fresco.' },
+            { id: 'r4', icon: '🍷', title: 'Terremoto', ingredientes: 'Vino Pipeño (blanco joven), Helado de Piña, Granadina, Fernet (opcional).', prep: 'Mezclar en vaso grande de medio litro, añadir el helado al tope y un chorrito de granadina.' }
+        ];
+
+        const container = document.getElementById('recetasContainer');
+        recetas.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden';
+            div.innerHTML = `
+                <button class="w-full text-left px-8 py-6 flex justify-between items-center" onclick="toggleRecipe('${r.id}')">
+                    <span class="text-xl font-bold">${r.icon} ${r.title}</span>
+                    <span id="icon-${r.id}" class="text-2xl transition-transform">+</span>
+                </button>
+                <div id="${r.id}" class="accordion-content">
+                    <div class="p-8 border-t border-stone-100 bg-stone-50/50">
+                        <p class="font-bold text-red-700 mb-2">Ingredientes:</p>
+                        <p class="text-stone-600 mb-4 text-sm">${r.ingredientes}</p>
+                        <p class="font-bold text-red-700 mb-2">Preparación:</p>
+                        <p class="text-stone-600 text-sm">${r.prep}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+
+        function toggleRecipe(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.style.maxHeight) {
+                el.style.maxHeight = null;
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                el.style.maxHeight = el.scrollHeight + "px";
+                icon.style.transform = 'rotate(45deg)';
+            }
+        }
+
+        // Lógica del Diccionario
+        const modismos = [
+            { palabra: 'Bacán', def: 'Algo muy bueno o excelente.' },
+            { palabra: 'Fome', def: 'Algo aburrido o sin gracia.' },
+            { palabra: 'Cachar', def: 'Entender o comprender algo.' },
+            { palabra: 'Pololo/a', def: 'Novio o novia.' },
+            { palabra: 'Al tiro', def: 'Hacer algo inmediatamente.' },
+            { palabra: 'Carrete', def: 'Fiesta o reunión social para divertirse.' },
+            { palabra: 'Luca', def: 'Billete de mil pesos chilenos.' },
+            { palabra: 'Pega', def: 'Trabajo o empleo.' },
+            { palabra: 'Polera', def: 'Camiseta de manga corta.' },
+            { palabra: 'Chuta', def: 'Expresión de sorpresa o decepción.' }
+        ];
+
+        const dicGrid = document.getElementById('diccionarioGrid');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderDic(items) {
+            dicGrid.innerHTML = '';
+            items.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'chilenismo-card bg-stone-50 p-6 rounded-2xl border-2 border-transparent shadow-sm';
+                div.innerHTML = `
+                    <h4 class="text-red-700 font-bold text-xl mb-2">${m.palabra}</h4>
+                    <p class="text-stone-600 text-sm">${m.def}</p>
+                `;
+                dicGrid.appendChild(div);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = modismos.filter(m => 
+                m.palabra.toLowerCase().includes(term) || 
+                m.def.toLowerCase().includes(term)
+            );
+            renderDic(filtered);
+        });
+
+        renderDic(modismos);
+
+        // Lógica del Countdown (Faltan para el 18)
+        const countdownBtn = document.getElementById('countdownBtn');
+        const countdownModal = document.getElementById('countdownModal');
+        const timerEl = document.getElementById('timer');
+
+        function updateTimer() {
+            const now = new Date();
+            let year = now.getFullYear();
+            let dieciocho = new Date(year, 8, 18); // Mes 8 es Septiembre (0-indexed)
+
+            if (now > dieciocho) {
+                dieciocho = new Date(year + 1, 8, 18);
+            }
+
+            const diff = dieciocho - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            timerEl.innerText = `${days}d ${hours}h ${mins}m ${secs}s`;
+        }
+
+        countdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            countdownModal.classList.toggle('hidden');
+            if (!countdownModal.classList.contains('hidden')) {
+                setInterval(updateTimer, 1000);
+                updateTimer();
+            }
+        });
+
+        // Cerrar modal y sidebar al hacer click afuera
+        document.addEventListener('click', () => {
+            countdownModal.classList.add('hidden');
+        });
+
+    </script>
+</body>
+</html>
